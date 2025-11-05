@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>TradinJex - Analise de Forex</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1e1e2f;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        h1 {
+            color: #00ff7f;
+        }
+        input[type="file"] {
+            margin: 20px 0;
+        }
+        button {
+            background-color: #00ff7f;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #00cc5f;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #333;
+            border-radius: 10px;
+            width: 300px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>TradinJex</h1>
+    <p>Envie uma imagem de gráfico Forex para análise:</p>
+    <input type="file" id="fileInput" accept="image/*">
+    <button onclick="sendImage()">Enviar</button>
+
+    <div id="result"></div>
+
+    <script>
+        async function sendImage() {
+            const fileInput = document.getElementById('fileInput');
+            if (fileInput.files.length === 0) {
+                alert("Escolha uma imagem primeiro!");
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+
+            document.getElementById('result').innerHTML = "Analisando... ⏳";
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                document.getElementById('result').innerHTML = `
+                    <strong>Sinal:</strong> ${data.signal} <br>
+                    <strong>Predomínio Verde:</strong> ${data.green_ratio} <br>
+                    <strong>Predomínio Vermelho:</strong> ${data.red_ratio} <br>
+                    <em>${data.explanation}</em>
+                `;
+            } catch (err) {
+                document.getElementById('result').innerHTML = "Erro ao analisar a imagem.";
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>
